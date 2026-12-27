@@ -137,11 +137,6 @@ fn try_recv_tcp_packet(
         if ip_pkt.decrypt_payload(key).is_err() {
             return Ok(None);
         }
-    } else {
-        // Handshake phase (SYN or SYN+ACK): verify IPv4 header checksum
-        if !ip_pkt.is_valid_checksum() {
-            return Ok(None);
-        }
     }
 
     // Unpack inner TcpHeader and verify TCP checksum

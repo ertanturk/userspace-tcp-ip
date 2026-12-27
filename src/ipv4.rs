@@ -157,9 +157,6 @@ impl IpV4 {
         Ok(())
     }
     pub fn decrypt_payload(&mut self, secret_key: [u8; 32]) -> Result<(), chacha20poly1305::Error> {
-        if !self.is_valid_checksum() {
-            return Err(chacha20poly1305::Error);
-        }
         let cipher = ChaCha20Poly1305::new(&secret_key.into());
         let nonce = self.header_nonce();
         self.payload = cipher.decrypt(&nonce, self.payload.as_slice())?;
