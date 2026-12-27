@@ -1,0 +1,9 @@
+[package]
+name = "userspace-tcp-ip"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+socket2 = { version = "0.6.7", features = ["all"] }
+chacha20poly1305 = "0.11.0"
+x25519-dalek = { version = "3.0.0", features = ["getrandom"] }
