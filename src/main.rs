@@ -110,18 +110,6 @@ fn try_recv_tcp_packet(
     // Convert initialized slice &[MaybeUninit<u8>] -> &[u8]
     let bytes = unsafe { std::slice::from_raw_parts(buf.as_ptr() as *const u8, n) };
 
-    // Debug
-    if bytes.len() >= 20 && bytes[9] == 253 {
-        let ip_pkt = IpV4::deserialize(bytes);
-        println!(
-            "RECV proto=253 len={} src={:?} cksum_ok={} tcp_len={}",
-            bytes.len(),
-            ip_pkt.source_ip,
-            ip_pkt.is_valid_checksum(),
-            ip_pkt.payload.len()
-        );
-    }
-
     // Filter: must contain 20B IPv4 header + protocol 253 + come from our peer IP
     if bytes.len() < 20 || bytes[9] != CUSTOM_PROTOCOL as u8 {
         return Ok(None);

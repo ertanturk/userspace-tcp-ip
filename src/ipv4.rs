@@ -135,10 +135,6 @@ impl IpV4 {
         self.header_checksum = self.calculate_checksum();
     }
 
-    pub fn is_valid_checksum(&self) -> bool {
-        self.header_checksum == self.calculate_checksum()
-    }
-
     fn header_nonce(&self) -> Nonce {
         let mut nonce_bytes = [0u8; 12];
         nonce_bytes[0..4].copy_from_slice(&self.source_ip); // 4 bytes
