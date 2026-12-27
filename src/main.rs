@@ -35,6 +35,32 @@ fn open_raw_socket(local_ip: [u8; 4]) -> io::Result<Socket> {
     let bind_addr = SocketAddrV4::new(Ipv4Addr::from(local_ip), 0);
     socket.bind(&SockAddr::from(bind_addr))?;
 
+    // Windows Winsock requires SIO_RCVALL to deliver incoming custom-protocol IPv4 packets
+    #[cfg(windows)]
+    {
+        use std::os::windows::io::AsRawSocket;
+        use windows_sys::Win32::Networking::WinSock::{RCVALL_ON, SIO_RCVALL, WSAIoctl};
+
+        let mut option_value: u32 = RCVALL_ON as u32;
+        let mut bytes_returned: u32 = 0;
+        let res = unsafe {
+            WSAIoctl(
+                socket.as_raw_socket() as usize,
+                SIO_RCVALL,
+                &mut option_value as *mut _ as *mut _,
+                std::mem::size_of::<u32>() as u32,
+                std::ptr::null_mut(),
+                0,
+                &mut bytes_returned,
+                std::ptr::null_mut(),
+                None,
+            )
+        };
+        if res != 0 {
+            return Err(io::Error::last_os_error());
+        }
+    }
+
     Ok(socket)
 }
 

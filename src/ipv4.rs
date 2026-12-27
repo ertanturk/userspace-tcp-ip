@@ -88,14 +88,13 @@ impl IpV4 {
 
     pub fn deserialize(bytes: &[u8]) -> IpV4 {
         let flags_and_offset = u16::from_be_bytes([bytes[6], bytes[7]]);
-        let total_len = u16::from_be_bytes([bytes[2], bytes[3]]) as usize;
         let header_len = ((bytes[0] & 0x0F) as usize) * 4;
 
         IpV4 {
             version: bytes[0] >> 4,
             ihl: bytes[0] & 0x0F,
             dscp_ecn: bytes[1],
-            total_length: u16::from_be_bytes([bytes[2], bytes[3]]),
+            total_length: bytes.len() as u16,
             identification: u16::from_be_bytes([bytes[4], bytes[5]]),
             flags: (flags_and_offset >> 13) as u8, // Top 3 bits
             fragment_offset: flags_and_offset & 0x1FFF, // Bottom 13 bits
@@ -104,7 +103,7 @@ impl IpV4 {
             header_checksum: u16::from_be_bytes([bytes[10], bytes[11]]),
             source_ip: [bytes[12], bytes[13], bytes[14], bytes[15]],
             destination_ip: [bytes[16], bytes[17], bytes[18], bytes[19]],
-            payload: bytes[header_len..total_len].to_vec(),
+            payload: bytes[header_len..].to_vec(),
         }
     }
 
